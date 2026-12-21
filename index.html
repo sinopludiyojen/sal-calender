@@ -1,0 +1,227 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SAL — MekanSAL</title>
+<style>
+*{box-sizing:border-box}body{background:#090909;color:#faf9f5;margin:0;font:15px Arial,sans-serif;letter-spacing:-.35px}button,input,textarea,select{color:inherit;font:inherit;letter-spacing:inherit;border:0;background:none;padding:0;cursor:pointer}button:active{transform:scale(.975)}main,nav,dialog{width:min(100%,900px);margin:auto}main{padding:19px 17px 130px}.row,header,nav{display:flex;align-items:center;justify-content:space-between;gap:9px}header{margin-bottom:24px}.logo{font:bold 40px Arial;letter-spacing:-4px;transform:scaleX(1.15);transform-origin:left}.orange{color:#ff582d}.pill,.tab,nav button{background:#202020;border-radius:40px;padding:11px 15px;font-size:13px;font-weight:bold}.avatar{border-radius:50%;background:#c5afff;color:black;width:39px;height:39px;font-weight:bold}svg{width:21px;height:21px;vertical-align:middle}h1,h2,h3,p{margin:0}h1{font-size:34px;letter-spacing:-1.9px}h2{font-size:25px;letter-spacing:-1px}h3{font-size:18px;letter-spacing:-.7px}section{margin-top:29px}.tabs{display:flex;overflow:auto;gap:6px;margin:15px 0;scrollbar-width:none}.tab{white-space:nowrap;font-weight:normal}.selected,.action{background:#f6f5f0;color:#101010}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 10px}.poster{position:relative;aspect-ratio:1/1.11;overflow:hidden;border-radius:17px;isolation:isolate;container-type:inline-size}.poster canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.title{position:absolute;top:7%;left:7%;font-size:14cqw;letter-spacing:-.065em;line-height:.93;font-weight:700;width:88%}.card{text-align:left;min-width:0}.badge{background:#101010ec;color:white;border-radius:22px;position:absolute;bottom:10px;left:10px;padding:6px 9px;font:bold 11px Arial}.meta{margin:8px 3px 0;font-size:12px;color:#bbb}.meta svg{width:15px;height:15px}nav{position:fixed;bottom:calc(13px + env(safe-area-inset-bottom));left:0;right:0;background:#1b1b1bf5;border:1px solid #363636;width:min(94%,460px);border-radius:36px;padding:6px;box-shadow:0 6px 28px #000a}nav button{background:none;flex:1;padding:9px 0;color:#bbb;font-size:11px}nav svg{display:block;margin:0 auto 4px}.qr{background:#ff582d;color:#111;flex:0 0 52px;height:52px}.qr svg{margin:auto;width:26px;height:26px}
+dialog{background:#171717;border:1px solid #333;color:white;max-width:490px;max-height:92dvh;border-radius:25px;padding:20px;overscroll-behavior:contain}dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}body:has(dialog[open]){overflow:hidden}p{color:#ccc;line-height:1.48;margin:14px 0}.action,input,textarea,select,.box{display:block;width:100%;padding:15px;border-radius:15px;margin-top:12px}.action{font-weight:bold}.box,input,textarea,select{background:#292929;text-align:left}textarea{min-height:105px;cursor:text}.hero{width:108px;flex:none}.hero .badge{display:none}.steps{margin:17px 0;line-height:1.45}.steps div{padding:11px 0;border-bottom:1px solid #393939}.dots{display:flex;gap:4px;margin:10px 0}.dots i{flex:1;height:13px;background:#393939;border-radius:3px}.dots .done{background:#b4f699}.muted{color:#aaa;font-size:13px}a{color:inherit;text-decoration:none}.group{display:grid;grid-template-columns:1fr 1fr;gap:5px 15px}.group .dots i{height:8px}details{margin:18px 0}summary{cursor:pointer}img{display:block;margin:20px auto;width:210px;border-radius:14px} @media(min-width:660px){.grid{grid-template-columns:repeat(4,1fr)}.top{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center}.stamps{margin:25px 0}.top .box{margin:0;padding:25px}.ticket{max-width:480px}}
+
+.logo{transform:none}.logo img{width:86px;border-radius:0;margin:0;mix-blend-mode:screen}
+.pass{width:100%;max-width:480px;aspect-ratio:1.6;position:relative;perspective:1100px;container-type:inline-size}
+.faces{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.23,.72,.22,1)}
+.flipped .faces{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;overflow:hidden;border-radius:4cqw;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff55,0 4px 0 #ffffff25;display:flex;flex-direction:column;justify-content:space-between;padding:4.6cqw 5cqw;font:bold 2.85cqw monospace;letter-spacing:.03em}
+.front{background:linear-gradient(119deg,#244eff,#102cdb 70%,#123cff);color:#fff7dd;isolation:isolate}
+.front img{width:105%;margin:0 -2.5%;border-radius:0;mix-blend-mode:screen;filter:brightness(.79) contrast(9);transform:rotate(-5deg)}
+.orbit{position:absolute;left:-10%;top:19%;width:120%;height:62%;border:1px solid #a5c7ff93;border-radius:100%;z-index:-1}
+.turn{position:absolute;inset:0;width:100%;height:100%;border-radius:4cqw}
+.turn:focus-visible{outline:3px solid gold;outline-offset:-4px}
+.sun{display:grid;place-items:center;position:absolute;bottom:3%;right:8%;background:#ff6137;color:#131314;width:17cqw;height:17cqw;clip-path:polygon(91.00% 50.00%,99.04% 59.75%,87.88% 65.69%,91.57% 77.78%,78.99% 78.99%,77.78% 91.57%,65.69% 87.88%,59.75% 99.04%,50.00% 91.00%,40.25% 99.04%,34.31% 87.88%,22.22% 91.57%,21.01% 78.99%,8.43% 77.78%,12.12% 65.69%,0.96% 59.75%,9.00% 50.00%,0.96% 40.25%,12.12% 34.31%,8.43% 22.22%,21.01% 21.01%,22.22% 8.43%,34.31% 12.12%,40.25% 0.96%,50.00% 9.00%,59.75% 0.96%,65.69% 12.12%,77.78% 8.43%,78.99% 21.01%,91.57% 22.22%,87.88% 34.31%,99.04% 40.25%);transform:rotate(-16deg);font: bold 10cqw Arial}
+.sun svg{width:10cqw;height:10cqw}
+.back{background:#f4eedb;color:#15151a;transform:rotateY(180deg)}
+.back strong{font:bold 5.6cqw Arial;letter-spacing:-.06em}
+.marks{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:1.4cqw}
+.mark{width:15cqw;height:15cqw;display:grid;place-items:center;border:1px dashed #938d79;border-radius:50%;font:bold 5cqw Arial;color:#aaa28f}
+.mark svg{width:9cqw;height:9cqw}
+.print{background:#193ae1;color:#fff9df;outline:1px solid #193ae1;border:2px solid #f4eedb;transform:rotate(-12deg)}
+.print:nth-child(even){background:#f5532c;outline-color:#f5532c;transform:rotate(13deg)}
+.gift{background:#161616;color:#fff;border:none}
+.scan{position:relative;background:#151515;color:white;border-radius:20px;font: bold 3cqw Arial;padding:1.6cqw 3cqw;margin:-1cqw 0}
+.scan svg{width:4cqw;height:4cqw}
+@media(prefers-reduced-motion:reduce){.faces{transition:none}}
+</style>
+<main></main><nav></nav><dialog></dialog>
+<script src="/supabase.js"></script><script src="/qrcode.min.js"></script><script>const SB_URL="https://ybtqtybsmxijfpsvjfbl.supabase.co",SB_KEY="sb_publishable_4Pdm-Cx6tYcFR07dlxVSQQ_ZgVYmq-e";
+
+const paths={
+home:'M3 10L12 3 21 10V21H14V14H10V21H3Z',
+grid:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
+qr:'M3 3H9V9H3ZM15 3H21V9H15ZM3 15H9V21H3ZM14 14H17V17H21V21M14 20V21M21 14V15',
+user:'M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M3 21Q4 15 12 15T21 21',
+calendar:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21',
+star:'M12 2V22M2 12H22M5 5L19 19M5 19L19 5M8 3L16 21M3 16L21 8M3 8L21 16M8 21L16 3',
+arrow:'M5 19L19 5M6 5H19V18',cup:'M3 5H16V13Q16 18 10 18H9Q3 18 3 13ZM16 7H18Q24 7 20 13H16M3 21H18'}
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+const catalog=[
+['Perfect Week','Birlikte','7 gün',1,1,'Yedi sabah. İlk yarım saati kime vereceksin?','Kendine bir kalkış saati seç.|Uyanınca ilk 30 dakikayı kendi projen için kullan.|Her sabah yaptığın işi tek cümleyle kaydet.','Bugünkü yarım saatten geriye ne kaldı?'],
+['One Frame','Yarışma','24 saat',1,2,'Kadrajda kimse yok. Ama biri az önce buradaydı.','Birinin bıraktığı izi tek karede yakala.|Fotoğrafına en fazla üç kelimelik bir isim ver.|Seçkide fotoğrafın hikâyesini bir nesne üzerinden anlat.','Eser adı ve fotoğraf bağlantısı'],
+['Museum of Ordinary Things','Bireysel','3 gün',0,3,'Bir gün İTÜ kazılarında bu nesne bulunacak. 2126 yılının küratörü onu nasıl yanlış yorumlar?','Bir nesne seç ve katalog numarası ver.|Hayalî işlevini anlatan bir müze etiketi yaz.|Son satırda gerçek hikâyeyi açıkla.','Katalog numarası, etiket ve gerçek hikâye'],
+['The Unplanned Table','Birlikte','90 dk',1,4,'Sekiz yabancı, sekiz nesne. İTÜ’nün zaman kapsülünde sadece üç yer var.','MekanSAL masasına bir nesne getir.|Yanındaki kişinin nesnesini onun adına savun.|Üç nesneyi seçin. Masanın en sert itirazını kaydet.','Hangi nesne dışarıda kaldı, neden?'],
+['Open Investigation','Araştırma','10 gün',2,5,'Bir kulübün ilk toplantısına gelenler ikinciye neden dönmüyor?','İlk tahminini yaz.|Geri dönen ve dönmeyen iki kişiyle ayrı ayrı konuş.|Tahminini çürüten bir bulgu ve denenebilir bir çözüm çıkar.','Hipotez, anonim bulgular ve ilk deney'],
+['Three Objections','Bireysel','5 gün',1,6,'En sevdiğin fikrin iptal edilmesi için üç iyi gerekçe bul.','Fikrini tek cümleye indir.|Bir kullanıcı, bir organizatör ve bir şüpheciden itiraz al.|En pahalı varsayımı çıkarıp fikri yeniden yaz.','Üç itiraz ve değişen fikir'],
+['The 48 Hour Brief','Yarışma','48 saat',2,7,'Bir kulübe ilk kez gelen kişinin ilk on dakikasını yeniden tasarla. Bütçen sıfır.','Üç kişilik ekip kur.|Telefonsuz çalışacak bir prototip hazırla.|Bir yabancıyla dene ve 60 saniyelik demo bağlantısını ekle.','Ekip, demo bağlantısı ve test sonucu'],
+['Make It Happen','Organizasyon','14 gün',2,8,'Prototipini MekanSAL’da on iki kişilik bir geceye dönüştür.','Tek bir vaat ve tarih belirle.|İhtiyaç listesini ve SAL’dan beklediğin desteği yaz.|İki açık rol tanımla ve programı gönder.','Program, bütçe ve açık roller'],
+['Build the Night','Organizasyon','1 gece',2,9,'Gecenin görünmeyen işlerinden birini üstlen.','Karşılama, sahne veya ses ekibinden birini seç.|Etkinlik öncesi prova yap ve rolü gerçekleştir.|Senden sonra bu işi yapacak kişiye bir devir notu bırak.','Rolün ve devir notun'],
+['The Exchange','Birlikte','2 saat',1,10,'İki saat sonra birbirinizin yapabildiği bir şeyi yapabiliyor olacaksınız.','Bir eş bul ve becerilerinizi yazın.|İlk saat sen öğret, ikinci saat sen öğren.|Birbirinizin yardımını almadan son denemeyi yapın.','İki beceri ve denemelerin sonucu'],
+['The Open Workshop','Birlikte','3 saat',2,11,'Atölyeden çıkan tek bir nesne bir sonraki grubun oyununa dönüşecek.','Bir artık malzeme seç.|Yeni öğrendiğin tekniği kullanarak bir ipucu üret.|İpucunun çözümünü kapalı zarfta ekibe teslim et.','Malzeme ve ipucunun mantığı'],
+['The Missing Page','Bireysel','15 dk',0,0,'Arşivde 14 ile 16 arasındaki sayfa kayıp. Bir not buldun. “Her satırın başında buluşalım.”','Masanın altında bir anahtar.|Arka kapıda iki çizgi.|Saat durmuş.|Açık kalan tek defter.','Dört harfli buluşma yeri']
+]
+const main=document.querySelector('main'), modal=document.querySelector('dialog')
+const client=supabase.createClient(SB_URL,SB_KEY)
+const state={total:0,used:0,active:{},pending:{},done:{},logs:[],group:[],queue:[]}
+let account=null,busy=false
+function signIn(){
+ show('SAL hesabı',`<form onsubmit="authenticate(event)"><input required type="email" name="email" placeholder="E-posta"><input required type="password" minlength="6" name="password" placeholder="Şifre"><button class="action">Giriş yap</button><button class="action" value="signup">Hesap oluştur</button></form>`)
+}
+async function authenticate(e){
+ e.preventDefault()
+ const credentials=Object.fromEntries(new FormData(e.target))
+ const result=e.submitter.value==='signup'?await client.auth.signUp(credentials):await client.auth.signInWithPassword(credentials)
+ if(result.error)return show('Giriş yapılamadı',escapeText(result.error.message))
+ if(!result.data.session)return show('E-postanı kontrol et','Hesabını doğruladıktan sonra giriş yap.')
+ location.reload()
+}
+async function run(op='read',args={}){
+ if(!account){signIn();return}
+ if(busy)return
+ busy=true
+ try{
+ const {data,error}=await client.rpc('sal_club_action',{op,args})
+ if(error)throw error
+ if(op==='issue')return data
+ Object.assign(state,data,{active:{},done:{},pending:{},logs:data.logs||[],group:data.group||[],queue:data.queue||[]})
+ catalog.splice(12,Infinity,...(data.custom||[]))
+ for(const entry of data.entries||[]){
+ if(entry.status!=='done')state.active[entry.quest]=true
+ state[entry.status][entry.quest]=entry.note||true
+ }
+ render()
+ return true
+ }catch(error){
+ show('İşlem tamamlanamadı','Bağlantını, kartın süresini ve işlem yetkini kontrol et.<button class="action" onclick="location.reload()">Yenile</button>')
+ }finally{busy=false}
+}
+async function join(quest){if(await run('join',{quest}))detail(quest)}
+async function submitQuest(e,quest){
+ e.preventDefault()
+ const note=e.target.note.value.trim()
+ if(!note||quest===11&&note.toLowerCase()!=='masa'){document.querySelector('#error').textContent='Tekrar dene.';return}
+ if(await run('submit',{quest,note}))detail(quest)
+}
+async function wallet(){
+ const token=await run('issue')
+ if(!token)return
+ const link=location.origin+'/#kasa='+token
+ show('MekanSAL','<div id="code" style="background:white;padding:18px;width:246px;margin:20px auto"></div><p>Kasada okut · 2 dakika geçerli</p><button class="action" onclick="wallet()">QR yenile</button><button class="action" onclick="modal.close();run()">Bakiyeyi güncelle</button>')
+ new QRCode(document.querySelector('#code'),{text:link,width:210,height:210})
+}
+async function cash(op,token){
+ if(await run(op,{token})){history.replaceState({},'','/');show('İşlem tamamlandı',op==='stamp'?'Damga eklendi.':'Hediye kullanıldı.')}
+}
+function profile(){
+ if(!account)return '<button class="action" onclick="signIn()">Giriş yap veya hesap oluştur</button>'
+ return `<h2>${escapeText(account.email)}</h2><p>${level()} · ${Math.floor(state.total/9)-state.used} hediye kahve</p>${ticket()}<section><h2>Arşivim</h2>${Object.keys(state.done).map(i=>`<button class="box" onclick="detail(${i})">✓ ${escapeText(catalog[i][0])}</button>`).join('')||'<p>Tamamladığın quest’ler burada birikecek.</p>'}</section>
+ ${state.admin?'<button class="action" onclick="builder()">Quest oluştur</button>'+state.queue.map(item=>`<div class="box">${escapeText(catalog[item.quest][0])}<p>${escapeText(item.note)}</p><button class="action" onclick="run('approve',{revision:'${item.revision}'})">Onayla</button><button class="action" onclick="run('return',{revision:'${item.revision}'})">Düzeltme iste</button></div>`).join(''):''}
+ <button class="action" onclick="client.auth.signOut().then(()=>location.reload())">Çıkış yap</button>`
+}
+async function start(){
+ account=(await client.auth.getSession()).data.session?.user
+ if(account&&!await run())return
+ render()
+ const token=location.hash.match(/^#kasa=([0-9a-f-]{36})$/)?.[1]
+ if(!token)return
+ if(!account)return signIn()
+ if(!state.cashier)return show('Kasa','Personel yetkisi gerekiyor.')
+ show('Kasa',`<button class="action" onclick="cash('stamp','${token}')">1 damga ekle</button><button class="action" onclick="cash('redeem','${token}')">Hediye kahveyi kullan</button>`)
+}
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const level=()=>state.total>=27?'Aşırı Müdavim':state.total>=9?'Müdavim':'Üye'
+const locked=i=>[7,10].includes(i)&&state.total<9
+const colors=['#bfafff #4d1bb4','#ff572e #73142b','#c5e994 #00543a','#94d7fb #123cb7','#ffb8dc #b41845','#ffbc36 #8b3408','#8182ff #191064','#ff966a #9b1725','#eb76ef #51089b','#9befc2 #156849','#eee167 #ae381d','#aecaff #263ea5']
+function draw(){
+ document.querySelectorAll('canvas').forEach(canvas=>{
+ canvas.width=400;const i=+canvas.dataset.id,ctx=canvas.getContext('2d'),ink=colors[i%12].split(' ')[1]
+ ctx.scale(2,2);ctx.fillStyle=ctx.strokeStyle=ink
+ ctx.beginPath();ctx.rect(0,76,200,150);ctx.clip();ctx.translate(105,182);ctx.rotate(i*.21)
+ for(let n=0;n<22;n++){
+ ctx.beginPath()
+ switch(i%6){
+ case 0:ctx.rotate(Math.PI/11);ctx.ellipse(0,-54,11,54,0,0,7);ctx.fill();break
+ case 1:ctx.rotate(.093);ctx.lineWidth=3;ctx.strokeRect(-6-n*5,-6-n*5,12+n*10,12+n*10);break
+ case 2:ctx.lineWidth=5;ctx.arc(n%2?48:-48,0,6+Math.floor(n/2)*11,0,7);ctx.stroke();break
+ case 3:ctx.rotate(Math.PI/11);ctx.fillRect(-5,33,10,75);break
+ case 4:ctx.lineWidth=4;ctx.ellipse(0,0,21,105,n*.145,0,7);ctx.stroke();break
+ case 5:ctx.lineWidth=6;ctx.moveTo(-135,n*10-86);ctx.bezierCurveTo(-30,n*10-215,35,n*10+26,130,n*10-86);ctx.stroke()
+ }
+ }
+ })
+}
+let page=0,filter='Tümü'
+const poster=i=>`<div class="poster" style="background:${colors[i%12].split(' ')[0]};color:#100e11"><canvas width="400" height="444" data-id="${i}"></canvas><div class="title" style="font-size:${catalog[i][0].length>18?10.8:14}cqw">${escapeText(catalog[i][0]).replace('Perfect Week','Perfect<br>Week').replace('One Frame','One<br>Frame')}</div><span class="badge">${locked(i)?'Müdavim':state.done[i]?'✓ Tamamlandı':state.pending[i]?'Onayda':state.active[i]?'● Devam ediyor':catalog[i][1]}</span></div>`
+const dots=n=>'<div class="dots">'+Array.from({length:7},(_,j)=>'<i class="'+(j<n?'done':'')+'"></i>').join('')+'</div>'
+
+let flipped=false
+function turnCard(){
+ flipped=!flipped
+ const pass=document.querySelector('.pass')
+ pass.classList.toggle('flipped',flipped)
+ pass.querySelector('.front').inert=flipped
+ pass.querySelector('.back').inert=!flipped
+ pass.querySelector(flipped?'.back .turn':'.front .turn').focus({preventScroll:true})
+}
+function ticket(){
+ const n=state.total%9
+ const stamps=Array.from({length:9},(_,j)=>j<n?
+ '<span class="mark print">'+icon(j%2?'star':'cup')+'</span>':
+ '<span class="mark">'+(j+1)+'</span>').join('')
+ return `<div class="pass ${flipped?'flipped':''}"><div class="faces">
+ <div class="side front" ${flipped?'inert':''}>
+ ${[-24,-17,-10,-3,4].map(deg=>'<span class="orbit" style="transform:rotate('+deg+'deg)"></span>').join('')}
+ <div class="row"><span>İTÜ / AYAZAĞA</span><span>${state.number?'NO. '+state.number:'SAL NETWORK'}</span></div>
+ <img alt="MekanSAL" src="/mekan.png">
+ <div class="row"><span>↻ &nbsp;DAMGALARI GÖR</span></div>
+ <span class="sun"><svg viewBox="0 0 40 40"><ellipse cx="15" cy="14" rx="2.6" ry="6"/><ellipse cx="25" cy="14" rx="2.6" ry="6"/><path d="M6 21Q20 43 34 21" stroke="currentColor" fill="none" stroke-width="3"/></svg></span>
+ <button class="turn" onclick="turnCard()" aria-label="MekanSAL kartını çevir, damgaları gör"></button></div>
+ <div class="side back" ${flipped?'':'inert'}>
+ <div class="row"><strong>10. kahve bizden.</strong><span>${n} / 9 DAMGA</span></div>
+ <div class="marks">${stamps}<span class="mark gift">${icon('cup')}</span></div>
+ <button class="turn" aria-label="Kartın ön yüzüne dön" onclick="turnCard()"></button>
+ <div class="row"><span>↻ &nbsp;ÖN YÜZ</span><button class="scan" onclick="wallet()">${icon('qr')} QR göster</button></div>
+ </div></div></div>`
+}
+function go(p){if(p===4&&!account)return signIn();page=p;filter='Tümü';modal.close();render();scrollTo(0,0)}
+function render(){
+ let q=catalog.map((_,i)=>i).filter(i=>filter==='Tümü'||catalog[i][1]===filter||filter==='Katıldıklarım'&&state.active[i])
+ let cards=q.map(i=>`<button class="card" onclick="detail(${i})">${poster(i)}<div class="row meta"><span>${catalog[i][2]===undefined?'':escapeText(catalog[i][2])}</span><span>${catalog[i][3]?'+'+catalog[i][3]+' damga':icon('arrow')}</span></div></button>`).join('')
+ let head=`<header><button class="logo" onclick="go(0)"><img alt="SAL" src="/sal.png"></button><div class="row"><button class="pill" onclick="go(4)">${icon('star')} ${level()}</button><button class="avatar" onclick="go(4)">${account?escapeText(account.email[0].toUpperCase()):icon('user')}</button></div></header>`
+ let current=Object.keys(state.active).find(k=>!state.pending[k])??Object.keys(state.pending)[0]??'0'
+ main.innerHTML=head+(page===4?profile():`
+ ${page===0?`<div class="top">${ticket()}<button class="box" style="background:#1b1b1e" onclick="detail(${current??0})"><div class="row"><strong>${current!==undefined?'Devam et · '+escapeText(catalog[current][0]):'Perfect Week'}</strong>${icon('arrow')}</div>${current==0||current===undefined?dots(state.logs.length)+'<span class="muted">'+state.logs.length+'/7 sabah</span>':''}</button></div>`:''}
+ <section><div class="row"><h1>${page?'Quest’ler':'Keşfet'}</h1><button class="pill" onclick="routeMap()">Rotalar ↗</button></div>
+ <div class="tabs">${['Tümü','Katıldıklarım',...new Set(catalog.map(q=>q[1]))].map(f=>`<button class="tab ${filter===f?'selected':''}" onclick="filter=this.textContent;render()">${f}</button>`).join('')}</div>
+ <div class="grid">${cards||'<p>Henüz bir quest’e katılmadın.</p>'}</div></section>`)
+ document.querySelector('nav').innerHTML=['Ana sayfa','Quest’ler','QR','Takvim','Profil'].map((x,i)=>i===3?`<a href="/takvim" style="flex:1;text-align:center"><button>${icon('calendar')}Takvim</button></a>`:`<button aria-label="${x}" class="${i===2?'qr':i===page?'selected':''}" onclick="${i===2?'wallet()':'go('+i+')'}">${icon(['home','grid','qr','','user'][i])}${i===2?'':x}</button>`).join('')
+ draw()
+}
+function show(title,body){
+ modal.innerHTML=`<div class="row" style="margin-bottom:18px"><h2>${title}</h2><button class="pill" aria-label="Kapat" onclick="modal.close()">✕</button></div>${body}`
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0;draw()
+}
+function routeMap(){
+ show('Quest rotaları', ['Sabahından sergiye','Masadan projeye','Sahneden atölyeye'].map((title,k)=>`<p>${title}</p>`+catalog.slice(k*4,k*4+4).map((q,j)=>`<button class="box" onclick="detail(${4*k+j})">${state.done[4*k+j]?'✓':'↓'} &nbsp; ${q[0]}</button>`).join('')).join(''))
+}
+function detail(i){
+ const [name,type,time,reward,next,story,steps,ask]=catalog[i]
+ let previous=catalog.findIndex(q=>q[4]===i)
+ let content=`<div class="row"><div class="hero">${poster(i)}</div><div style="flex:1"><h2>${escapeText(name)}</h2><p>${type} · ${escapeText(time)}<br>${reward?'+'+reward+' damga':'Damgasız'}</p></div></div><p>${escapeText(story)}</p>`
+ if(state.done[previous])content+='<div class="box">Önceki quest’ten yanında getirdiğin<br>'+escapeText(state.done[previous])+'</div>'
+ content+='<div class="steps">'+steps.split('|').map((s,j)=>'<div><small class="orange">0'+(j+1)+'</small> &nbsp;'+escapeText(s)+'</div>').join('')+'</div>'
+ if(!i)content+=dots(state.logs.length)+state.logs.map(l=>'<p>'+escapeText(l.note)+'</p>').join('')+`<details><summary>${state.group.length+(state.active[0]||state.done[0]?1:0)} katılımcı · Haftalık ilerleme</summary><div class="group">${Array.from({length:state.group.length+1},(_,j)=>'<div>'+(j?'Katılımcı '+j:'Sen')+dots(j?state.group[j-1]:state.logs.length)+'</div>').join('')}</div></details>`
+ if(state.done[i])content+='<div class="box">✓ Tamamlandı<p>'+escapeText(state.done[i])+'</p></div>'
+ else if(locked(i))content+='<button class="action" onclick="wallet()">Müdavimlere özel · Kartımı gör</button>'
+ else if(state.pending[i])content+='<p>Ekibin onayı bekleniyor.</p><button class="action" onclick="go(4)">Profilime git</button>'
+ else if(!state.active[i])content+=`<button class="action" onclick="join(${i})">Quest’e katıl ↗</button>`
+ else if(!i&&state.logs.some(l=>l.day===today()))content+='<p>Bugünkü kaydın tamam. Yarın görüşürüz.</p>'
+ else content+=`<form onsubmit="submitQuest(event,${i})"><label>${escapeText(ask)}<textarea name="note" required maxlength="1500"></textarea></label><button class="action">${!i?'Bugünü kaydet':i===11?'Şifreyi dene':'Onaya gönder'}</button><p id="error"></p></form>`
+ show('Quest',content+`<button class="box" onclick="detail(${next})"><small>SONRAKİ QUEST ↗</small><h3>${escapeText(catalog[next][0])}</h3></button>`)
+}
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})
+function builder(){
+ show('Quest oluştur',`<form onsubmit="publish(event)"><input required maxlength="26" name="title" placeholder="Başlık"><select name="kind">${[...new Set(catalog.map(q=>q[1]))].map(t=>'<option>'+t+'</option>').join('')}</select><input required name="time" placeholder="Süre"><textarea required name="story" placeholder="Hikâye"></textarea><textarea required name="steps" placeholder="Her satıra bir adım yaz"></textarea><input required name="ask" placeholder="Teslimde ne istiyorsun?"><select name="reward"><option value="0">Damgasız</option><option value="1">1 damga</option><option value="2">2 damga</option></select><p>Sonraki quest</p><select name="next">${catalog.map((q,i)=>'<option value="'+i+'">'+escapeText(q[0])+'</option>').join('')}</select><button class="action">Yayınla</button></form>`)
+}
+async function publish(e){
+ e.preventDefault()
+ const f=Object.fromEntries(new FormData(e.target))
+ const q=[f.title,f.kind,f.time,+f.reward,+f.next,f.story,f.steps.split('\n').join('|'),f.ask]
+ if(await run('publish',{spec:q})){go(1);detail(catalog.length-1)}
+}
+start()
+</script></html>
