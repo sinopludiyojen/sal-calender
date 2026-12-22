@@ -35,8 +35,25 @@ dialog{background:#171717;border:1px solid #333;color:white;max-width:490px;max-
 .scan{position:relative;background:#151515;color:white;border-radius:20px;font: bold 3cqw Arial;padding:1.6cqw 3cqw;margin:-1cqw 0}
 .scan svg{width:4cqw;height:4cqw}
 @media(prefers-reduced-motion:reduce){.faces{transition:none}}
-main{padding-top:calc(19px + env(safe-area-inset-top));padding-bottom:calc(130px + env(safe-area-inset-bottom))}body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}</style>
-<main></main><nav></nav><dialog></dialog>
+main{padding-top:calc(19px + env(safe-area-inset-top));padding-bottom:calc(130px + env(safe-area-inset-bottom))}body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}main{padding:calc(19px + env(safe-area-inset-top)) 17px calc(36px + env(safe-area-inset-bottom))}
+.widgets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.widget{border-radius:17px;background:#1c1c20;text-align:left;padding:13px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.kicker{width:100%;font-size:13px;color:#c7b6ff;font-weight:bold}
+.kicker svg{width:17px;height:17px}
+.widget b{font-size:clamp(17px,5.2vw,23px);letter-spacing:-1px;overflow-wrap:anywhere}
+.widget .dots{width:100%;margin:3px 0 0}
+.widget .dots i{height:12px;background:#414045}
+.widget .dots .done{background:#c5afff}
+.widget small{color:#ccc;font:12px Arial}
+.date{background:#c5afff;color:#151021}
+.date .kicker{color:inherit}
+.week{display:grid;grid-template-columns:repeat(7,1fr);width:100%;font-size:10px;text-align:center}
+.week em{display:block;font: bold 10px/19px Arial;margin-top:2px;border-radius:20px}
+.chosen{background:#151021;color:white}
+section{margin-top:20px}
+@media(min-width:660px){.widgets{margin:0}.widget{min-height:148px}}
+</style>
+<main></main><dialog></dialog>
 <script src="/supabase.js"></script><script src="/qrcode.min.js"></script><script>const SB_URL="https://ybtqtybsmxijfpsvjfbl.supabase.co",SB_KEY="sb_publishable_4Pdm-Cx6tYcFR07dlxVSQQ_ZgVYmq-e";
 
 const paths={
@@ -186,17 +203,37 @@ function ticket(){
  </div></div></div>`
 }
 function go(p){if(p===4&&!account)return signIn();page=p;filter='Tümü';modal.close();render();scrollTo(0,0)}
+const now=new Date()
+const todayIndex=(now.getDay()+6)%7
+const dayNames=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz']
+const monthName=date=>date.toLocaleDateString('tr-TR',{month:'long'})
+const thisMonth=new Date(now.getFullYear(),now.getMonth(),1)
+let focusMonth=thisMonth
+const week=Array.from({length:7},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-todayIndex+i))
+function widgets(i){
+ const progress=state.logs.length
+ return `<div class="widgets">
+ <button class="widget" onclick="detail(${i})">
+ <span class="row kicker">${state.pending[i]?'Onayda':state.done[i]?'Tamamlandı':'Devam et'}${icon('arrow')}</span>
+ <b>${escapeText(catalog[i][0])}</b>
+ ${i==0?dots(progress)+'<small>'+progress+' / 7 sabah</small>':'<small>'+escapeText(catalog[i][2])+'</small>'}</button>
+ <button class="widget date" onclick="location.href='/takvim'">
+ <span class="row kicker"><span>${icon('calendar')} Takvim</span>${icon('arrow')}</span>
+ <b>${now.getDate()} ${monthName(now)}</b>
+ <span class="week">${week.map((date,i)=>`<span>${dayNames[i][0]}<em class="${i===todayIndex?'chosen':''}">${date.getDate()}</em></span>`).join('')}</span></button></div>`
+}
+
 function render(){
  let q=catalog.map((_,i)=>i).filter(i=>filter==='Tümü'||catalog[i][1]===filter||filter==='Katıldıklarım'&&state.active[i])
  let cards=q.map(i=>`<button class="card" onclick="detail(${i})">${poster(i)}<div class="row meta"><span>${catalog[i][2]===undefined?'':escapeText(catalog[i][2])}</span><span>${catalog[i][3]?'+'+catalog[i][3]+' damga':icon('arrow')}</span></div></button>`).join('')
  let head=`<header><button class="logo" onclick="go(0)"><img alt="SAL" src="/sal.png"></button><div class="row"><button class="pill" onclick="go(4)">${icon('star')} ${level()}</button><button class="avatar" onclick="go(4)">${account?escapeText(account.email[0].toUpperCase()):icon('user')}</button></div></header>`
  let current=Object.keys(state.active).find(k=>!state.pending[k])??Object.keys(state.pending)[0]??'0'
  main.innerHTML=head+(page===4?profile():`
- ${page===0?`<div class="top">${ticket()}<button class="box" style="background:#1b1b1e" onclick="detail(${current??0})"><div class="row"><strong>${current!==undefined?'Devam et · '+escapeText(catalog[current][0]):'Perfect Week'}</strong>${icon('arrow')}</div>${current==0||current===undefined?dots(state.logs.length)+'<span class="muted">'+state.logs.length+'/7 sabah</span>':''}</button></div>`:''}
- <section><div class="row"><h1>${page?'Quest’ler':'Keşfet'}</h1><button class="pill" onclick="routeMap()">Rotalar ↗</button></div>
- <div class="tabs">${['Tümü','Katıldıklarım',...new Set(catalog.map(q=>q[1]))].map(f=>`<button class="tab ${filter===f?'selected':''}" onclick="filter=this.textContent;render()">${f}</button>`).join('')}</div>
+ <div class="top">${ticket()}${widgets(current)}</div>
+ <section>
+ <div class="tabs">${['Tümü','Katıldıklarım','Rotalar ↗',...new Set(catalog.map(q=>q[1]))].map(f=>`<button class="tab ${filter===f?'selected':''}" onclick="if(this.textContent.startsWith('Rotalar'))routeMap();else{filter=this.textContent;render()}">${f}</button>`).join('')}</div>
  <div class="grid">${cards||'<p>Henüz bir quest’e katılmadın.</p>'}</div></section>`)
- document.querySelector('nav').innerHTML=['Ana sayfa','Quest’ler','QR','Takvim','Profil'].map((x,i)=>i===3?`<a href="/takvim" style="flex:1;text-align:center"><button>${icon('calendar')}Takvim</button></a>`:`<button aria-label="${x}" class="${i===2?'qr':i===page?'selected':''}" onclick="${i===2?'wallet()':'go('+i+')'}">${icon(['home','grid','qr','','user'][i])}${i===2?'':x}</button>`).join('')
+
  draw()
 }
 function show(title,body){
