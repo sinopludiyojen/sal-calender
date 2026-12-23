@@ -638,7 +638,7 @@ function openGames(){
  if(location.hash!=='#spatial-games')history.pushState({games:true},'','#spatial-games')
  let label='Oyna'
  try{const s=JSON.parse(localStorage['sal-son-sinyal-v1']||'{}');label=s.game?'Devam et':s.ends?.length?'Tekrar oyna':label}catch{}
- main.innerHTML=`<div id="games"><header><button class="clubBack" aria-label="Ana sayfaya dön" onclick="leaveGames()">←</button><img width="62" style="width:62px;height:auto" alt="SAL" src="/sal.png"></header><h1>Spatial Games</h1><div class="grid"><a class="card" href="/son-sinyal.html"><div class="poster signal"><div class="title">Son<br>Sinyal</div><span class="badge">▶ &nbsp;${label}</span></div><div class="row meta"><span>5–8 dk</span>${icon('arrow')}</div></a></div></div>`
+ main.innerHTML=`<div id="games"><header><button class="clubBack" aria-label="Ana sayfaya dön" onclick="leaveGames()">←</button></header><h1>Spatial Games</h1><div class="grid"><a class="card" href="/son-sinyal.html"><div class="poster signal"><div class="title">Son<br>Sinyal</div><span class="badge">▶ &nbsp;${label}</span></div><div class="row meta"><span>5–8 dk</span>${icon('arrow')}</div></a></div></div>`
  scrollTo(0,0)
 }
 function leaveGames(){
