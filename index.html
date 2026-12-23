@@ -133,13 +133,14 @@ async function cash(op,token){
 }
 function profile(){
  if(!account)return '<button class="action" onclick="signIn()">Giriş yap veya hesap oluştur</button>'
- return `<h2>${escapeText(account.email)}</h2><p>${level()} · ${Math.floor(state.total/9)-state.used} hediye kahve</p>${ticket()}<section><h2>Arşivim</h2>${Object.keys(state.done).map(i=>`<button class="box" onclick="detail(${i})">✓ ${escapeText(catalog[i][0])}</button>`).join('')||'<p>Tamamladığın quest’ler burada birikecek.</p>'}</section>
+ return `<h2>${escapeText(account.email)}</h2><p>${level()} · ${Math.floor(state.total/9)-state.used} hediye kahve</p>${ticket()}${betweenLinks()}<section><h2>Arşivim</h2>${Object.keys(state.done).map(i=>`<button class="box" onclick="detail(${i})">✓ ${escapeText(catalog[i][0])}</button>`).join('')||'<p>Tamamladığın quest’ler burada birikecek.</p>'}</section>
  ${state.admin?'<button class="action" onclick="builder()">Quest oluştur</button>'+state.queue.map(item=>`<div class="box">${escapeText(catalog[item.quest][0])}<p>${escapeText(item.note)}</p><button class="action" onclick="run('approve',{revision:'${item.revision}'})">Onayla</button><button class="action" onclick="run('return',{revision:'${item.revision}'})">Düzeltme iste</button></div>`).join(''):''}
  <button class="action" onclick="client.auth.signOut().then(()=>location.reload())">Çıkış yap</button>`
 }
 async function start(){
  account=(await client.auth.getSession()).data.session?.user
  if(account&&!await run())return
+ if(account)await loadBetween()
  render()
  const token=location.hash.match(/^#kasa=([0-9a-f-]{36})$/)?.[1]
  if(!token)return
@@ -225,7 +226,7 @@ function widgets(i){
 
 function render(){
  let q=catalog.map((_,i)=>i).filter(i=>filter==='Tümü'||catalog[i][1]===filter||filter==='Katıldıklarım'&&state.active[i])
- let cards=q.map(i=>`<button class="card" onclick="detail(${i})">${poster(i)}<div class="row meta"><span>${catalog[i][2]===undefined?'':escapeText(catalog[i][2])}</span><span>${catalog[i][3]?'+'+catalog[i][3]+' damga':icon('arrow')}</span></div></button>`).join('')
+ let cards=pulse()+q.map(i=>`<button class="card" onclick="detail(${i})">${poster(i)}<div class="row meta"><span>${catalog[i][2]===undefined?'':escapeText(catalog[i][2])}</span><span>${catalog[i][3]?'+'+catalog[i][3]+' damga':icon('arrow')}</span></div></button>`).join('')
  let head=`<header><button class="logo" onclick="go(0)"><img alt="SAL" src="/sal.png"></button><div class="row"><button class="pill" onclick="go(4)">${icon('star')} ${level()}</button><button class="avatar" onclick="go(4)">${account?escapeText(account.email[0].toUpperCase()):icon('user')}</button></div></header>`
  let current=Object.keys(state.active).find(k=>!state.pending[k])??Object.keys(state.pending)[0]??'0'
  main.innerHTML=head+(page===4?profile():`
@@ -269,5 +270,179 @@ async function publish(e){
  const q=[f.title,f.kind,f.time,+f.reward,+f.next,f.story,f.steps.split('\n').join('|'),f.ask]
  if(await run('publish',{spec:q})){go(1);detail(catalog.length-1)}
 }
+;(()=>{
+const items=`İsimsiz|Beş yıldır geliştirdiğin bir araç sonunda çalışıyor. İki farklı dağıtım anlaşması masada.|Milyonlar kullanacak. Kimin yaptığı bilinmeyecek.|Birkaç bin kişi kullanacak. Alanımda adım duyulacak.|0
+Son yaz|Mezuniyetten önceki son yaz. Arkadaşlarınla bir daha aynı ayı boş bulmanız çok zor. Beklediğin staj da aynı tarihte.|Arkadaşlarımla bir ay yola çıkarım.|Birlikte çalışmayı hayal ettiğim ekibe katılırım.|1
+İki anahtar|Yeni bir ülkede bir yıl geçireceksin. Aynı sokakta, aynı fiyata iki oda buldun.|Üç eski arkadaşımla eve çıkarım.|Birbirini de tanımayan üç kişiyle başlarım.|2
+Açılış gecesi|Arkadaşının ilk sergisi. İşlerinden birini zayıf buldun. Kalabalık dağılırken dürüst fikrini soruyor.|Şimdi söylerim. Bu gece beraber bakabiliriz.|Bu gece sevdiğim işleri anlatırım. Yarın baş başa konuşuruz.|3
+Sekiz saat|Maaşları aynı iki işten birini seçeceksin. İki teklif de bir yıllık.|Haftada beş gün, her sabah merakla başlayacağım iş.|Haftada üç gün, pek ilgimi çekmeyen iş. Kalan iki gün benim.|-
+Son fotoğraf|Çok sevdiğin bir gecenin son şarkısı başladı. Seneye hepiniz başka şehirlerde olacaksınız.|Son şarkıyı dans ederek geçiririm.|Bir kısmını kaydederim. Yıllar sonra birlikte izleriz.|1
+Bir kişilik yer|Üçünüzün yaptığı proje bir festivale kabul edildi. Yalnız bir kişilik yol bütçesi var.|En çok emeği veren gitsin.|Bu fırsata tekrar ulaşması en zor olan gitsin.|-
+17.42|Metro kalkmak üzere. Sonraki altı dakika sonra. Geç kalmayacaksın.|Koşarım.|Yürümeye devam ederim.|-
+Menü|Bir daha uğrayamayacağın küçük bir lokantadasın. Tek tabak söyleyeceksin.|En sevdiğim yemeğin buradaki hâlini merak ederim.|İçinde ne olduğunu bile bilmediğim yerel yemeği seçerim.|2
+Sahne arkası|Radyo için hazırladığın kayıt iki farklı şekilde yayınlanabilir. Dinleyici sayısı aynı.|İstediğim kurguyla, anonim yayın.|Editörün kurgusuyla, adım açılışta.|0
+Grup mesajı|Herkes cuma gecesine heyecanlanmış. Biri planı senin yapacağını yazdı. İlk kez duyuyorsun.|Hemen gruba yazıp yanlış anlaşılmayı düzeltirim.|Önce yazan kişiyi ararım, düzeltmeyi ona bırakırım.|3
+Bir yıl|Geçim kaygısı olmadan on iki ayın var. Seçtiğin programa yıl boyunca bağlı kalacaksın.|Beş farklı alanda kısa atölyeler.|Tek bir ustanın yanında bir yıl.|-
+23.48|Yarın erken bir sunumun var. Aylardır görmediğin bir arkadaşın yazıyor. “Aşağıdayım. Sahile kadar yürüyelim mi?”|Yirmi dakikaya dönerim deyip inerim.|Sabah için dinlenirim, başka bir gün öneririm.|1
+İki şehir|İki yüksek lisans programı da aynı imkânları sunuyor.|Yolunu bildiğim, çevremin olduğu şehir.|Dilini yeni öğrenmeye başladığım şehir.|2
+Son prova|İkiliniz yarın sahneye çıkıyor. Partnerin sevdiği parçanın aksadığını fark etmemiş.|Bu akşam açıkça söyler, son bir prova isterim.|Önce birlikte kaydı dinler, onun ne düşündüğünü sorarım.|3
+İlk baskı|Yüz kopyalık bir fanzin hazırladın. Baskı için tek bir destekçi seçebilirsin.|Dilediğim gibi basarım. İmza yerine kolektifin adı var.|İsmim kapakta olur. Kapağı destekçi belirler.|0
+Boş masa|Kütüphanede son iki boş masadan birini seçeceksin.|Gelip geçeni görebildiğim cam kenarı.|Dikkatimi yalnızca işe verebildiğim sessiz köşe.|-
+Yarım kalan|İki yıllık bir projeyi bitirmene bir ay kaldı. Aklına daha çok heyecan veren bir fikir geldi.|Bir ay daha dayanıp önce elimdekini bitiririm.|Yeni fikri sıcakken denerim. Eskisi biraz bekleyebilir.|-
+Yol ayrımı|Hiç bilmediğin bir şehirde akşamüstü. İki sokak da aynı meydana çıkıyor ve süre aynı.|Haritada işaretlediğim dükkânların olduğu yolu izlerim.|Müzik gelen ara sokağa saparım.|2
+Ödül gecesi|Tek bir ödül seçebilirsin. İkisinin de maddi getirisi yok.|Bir günlüğüne hayranı olduğum biriyle kapalı atölye.|İşimi alanımdan yüz kişiye sunacağım açık sahne.|0
+Son dilim|Masada herkes eşit yedi. Son bir dilim kaldı. Hâlâ açsın. Sohbet sürüyor.|“Kimse istemiyorsa alıyorum” derim.|Önce paylaşmak isteyen var mı diye sorarım.|-
+Pazar|Bütün ay ilk kez bir boş günün oldu. Aklında iki güzel plan var.|Deniz kenarında amaçsız bir gün geçiririm.|Sonraki haftaları rahatlatacak işleri bugün hallederim.|1
+Eski arkadaş|Üç yıldır konuşmadığın biri “Neden koptuk?” diye soruyor. Her seferinde senin aradığını hatırlıyorsun.|Tek taraflı hissettirdiğini anlatırım.|Önce yeniden görüşmek için gün belirlerim. Geçmişi sonra konuşuruz.|3
+Mektup|On yıl sonraki hâlinden tek bir cevabın geleceğini biliyorsun. Zarfa hangi soruyu koyarsın?|Uğruna çalıştığım yere ulaşabildim mi?|Bugün hayatımda olanlardan kim kaldı?|-`.split('\n').map(x=>x.split('|'))
+const forks={
+ 4:[0,'Peki ya imza?','İlk anlaşmada proje şimdi başka birinin adıyla yayınlanacak. Ulaşacağı kişi sayısı aynı.','Yine geniş kitleyi seçerim.','Kendi adımla daha küçük bir kitleyi seçerim.'],
+ 10:[1,'Bir ayrıntı daha','Stajda ekibi izleyeceksin ama kendi işini üretmeyeceksin. Şirketin adı yine CV’ne girecek.','Yolculuk.','Staj.'],
+ 16:[3,'Son gece','Arkadaşın sergisini gece yarısına kadar değiştirebiliyor. Yarın eserler satılacak.','Hemen konuşurum.','Yarın konuşurum.'],
+ 22:[2,'Bir valiz daha','Yeni ev arkadaşlarınla ortak bir diliniz yok. İlk ay çeviri uygulaması kullanacaksın.','Eski arkadaşlarımla kalırım.','Yeni eve taşınırım.']}
+const order=items.flatMap((x,i)=>[{x,i},...(forks[i]?[{x:forks[i].slice(1),ref:forks[i][0]}]:[])])
+const axes=[['Yaratıcı kontrol','Görünürlük'],['Bugünü yaşamak','Sonrasını düşünmek'],['Tanıdık olan','Yeni olan'],['Doğrudan söylemek','Zamanı kollamak']]
+
+let a=[],pos=0,keyB,shared=false,saved=false
+async function rpc(op,payload=null){
+ const {data,error}=await client.rpc('sal_between',{op,payload})
+ if(error)throw error
+ return data
+}
+function accept(data){
+ if(data){a=data.answers;shared=data.shared;saved=true;localStorage.removeItem(keyB)}
+}
+async function loadBetween(){
+ keyB='sal-between-v1-'+account.id
+ try{a=JSON.parse(localStorage.getItem(keyB)||'[]');accept(await rpc('read'))}catch{}
+}
+async function finishB(){
+ screen('<h2>Sonucun kaydediliyor…</h2>')
+ try{accept(await rpc('finish',a));await run();result()}
+ catch{screen(button('Yeniden kaydet','finishB()','action'))}
+}
+async function shareB(){
+ try{accept(await rpc('share',!shared));result()}catch{alert('Paylaşım ayarı kaydedilemedi.')}
+}
+function memberPage(){go(4)}
+function betweenLinks(){
+ return (state.admin?button('Kontrol paneli ↗','dashboard()','action'):'')+(a.length?button(saved?'Between · Sonucum ↗':'Between · Devam et','enter()','action'):'')
+}
+function ribbon(){
+ return '<svg viewBox="0 0 200 180" aria-hidden="true">'+Array.from({length:21},(_,j)=>'<path d="M -20 '+(25+j*6)+' C 75 '+(25+j*6)+' 46 '+(-100+j*13)+' 100 '+(84+j*2)+' S 150 '+(170-j*8)+' 224 '+(150-j*6)+'" fill="none" stroke="'+(j<10?'#361372':'#ff4920')+'" stroke-width="4"/>').join('')+'</svg>'
+}
+const css=document.createElement('style')
+css.textContent=`
+body{background:#090909}.testface svg{width:100%;height:auto}
+.lab{font:bold 11px monospace;letter-spacing:.04em}
+#test{max-width:505px;margin:auto;padding-bottom:35px}
+#test p{font:17px/1.45 Arial;color:#cbc9cf;letter-spacing:-.4px}
+#test h1{font-size:43px;letter-spacing:-2.4px;line-height:1}
+#test h2{margin:28px 0 14px}
+#test .opt{padding:18px;display:flex;align-items:center;gap:15px;width:100%;border-radius:20px;margin:11px 0;text-align:left;min-height:102px;color:#201727;background:#c3b1ff;font:bold 18px/1.15 Arial;letter-spacing:-.6px}
+#test .opt:nth-child(2){background:#ff8357}
+.opt b{border:1.4px solid;border-radius:50%;min-width:32px;text-align:center;font: bold 15px/30px monospace}
+#test .pill{margin:5px 0}
+#test .action{background:#c3b1ff;color:#121212}
+#test .box{background:#1c1c21;line-height:1.4}
+#test .mini{font:13px/1.42 Arial;color:#bbb}
+.track{display:flex;gap:3px;margin:18px 0 25px}.track i{height:7px;flex:1;background:#323237;border-radius:2px}
+.intro{margin:14px 0 20px;border-radius:22px;overflow:hidden;background:#c3b1ff}
+.intro svg{width:100%;height:200px}
+#test .question{min-height:204px;padding-top:12px}
+#test button:disabled{opacity:.35}
+@media(min-width:660px){.bn svg{width:42%;right:0}.bn strong{font-size:56px}}
+`
+document.head.append(css)
+const face=(n=0)=>`<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(${n%2?-12:9} 100 100)">${[0,1].map(j=>`<g transform="${j?'translate(200 200) rotate(180)':''}"><path fill="${j?'#ff6136':'#4720a5'}" d="M92 8C-21 10 -19 179 88 191V149Q65 147 64 124Q78 135 90 131V107L112 102L89 61Z"/><ellipse cx="60" cy="74" rx="19" ry="12" fill="#fff6dc"/><circle cx="67" cy="74" r="10" fill="#171120"/></g>`).join('')}</g></svg>`
+const button=(label,fn,c='pill')=>`<button class="${c}" onclick="${fn}">${label}</button>`
+const box=t=>'<div class="box">'+t+'</div>'
+const finished=()=>a.length===order.length
+function pulse(){return filter==='Tümü'||filter==='Bireysel'||filter==='Katıldıklarım'&&a.length?`<button class="card" onclick="enter()"><div class="poster" style="background:#e2ff76;color:#170c36"><div class="title" style="font-size:21cqw">Between</div><div style="position:absolute;top:24%;left:0;width:100%;z-index:-1" class="testface">${ribbon()}</div><span class="badge">${saved?'✓ Tamamlandı':a.length?'● Devam ediyor':'Bireysel'}</span></div><div class="row meta"><span>5–8 dk</span><span>+1 damga</span></div></button>`:''}
+function screen(body){
+ main.innerHTML='<div id="test"><div class="row">'+button('← SAL','go(0)')+'<b>SAL</b>'+button('Profilim','memberPage()')+'</div>'+body+'</div>';scrollTo(0,0)
+}
+
+function enter(){if(!account)return signIn();pos=a.length;saved?result():finished()?finishB():pos?ask():intro()}
+function intro(){screen('<div class="intro">'+face()+'</div><div class="lab">VOL. 01 &nbsp; / &nbsp; GÜNDELİK KARARLAR</div><h1 style="margin-top:16px">İkisi de olsaydı.</h1><p>Son yazın. Beklediğin staj ve arkadaşlarınla belki de son yolculuğun aynı tarihte. Birini bırakman gerek.</p>'+box('24 ikilem · 4 koşul değişikliği · 5–8 dk<br><br>Karar veremediğinde geçebilirsin. Sonunda hangi kararlarının koşullara göre değiştiğini göreceksin.')+'<p class="mini">Taslak bu cihazda kalır. Bitirdiğinde yanıtların hesabına kaydedilir ve 1 damga kazanırsın. Sonucunu SAL ekibiyle paylaşmak sana kalmış.</p>'+button('İlk ikilem →','ask()','action'))}
+function get(i,answers=a){return answers[order.findIndex(q=>q.i===i)]}
+function ask(){
+ const {x,ref,i}=order[pos],first=get(ref)
+ let k=i??ref
+ screen('<div class="track">'+order.map((q,j)=>'<i style="background:'+(j<pos?'#beadff':j===pos?'#ff7144':'#303035')+'"></i>').join('')+'</div><div class="row lab"><span>'+(ref!=null?'↻ KOŞUL DEĞİŞTİ':'İKİLEM '+String(i+1).padStart(2,'0'))+'</span><span>'+(pos+1)+' / 28</span></div>'+(ref!=null?box('“'+items[ref][0]+'” sorusunda '+(first===2?'kararsız kaldın.':'şunu seçtin<br><b>'+items[ref][2+first]+'</b>')):'')+'<div class="question"><h1>'+x[0]+'</h1><p>'+x[1]+'</p></div><div>'+[0,1].map((j)=>{let v=j^(pos%2);return button('<b>'+'AB'[j]+'</b>'+x[v+2],'pick('+v+')','opt')}).join('')+'</div><div class="row">'+button('← Geri','prev()')+button('Kararsızım · Geç →','pick(2)')+'</div>')
+}
+function pick(v){a=a.slice(0,pos);a.push(v);localStorage.setItem(keyB,JSON.stringify(a));pos=a.length;finished()?finishB():ask()}
+function prev(){if(!pos)return intro();pos--;ask()}
+function counts(ans){return axes.map((pair,k)=>{let values=items.map((q,i)=>+q[4]===k?get(i,ans):2)
+return [values.filter(v=>v===0).length,values.filter(v=>v===1).length]})}
+function bars(n,m){return '<div class="track" style="margin:12px 0">'+Array.from({length:4},(_,j)=>'<i style="height:13px;background:'+(j<n?'#beadff':j<n+m?'#ff8257':'#424247')+'"></i>').join('')+'</div>'}
+function result(ex=false,tab=0){
+ let data=a,vals=counts(data),title=vals.map(([n,m],i)=>[Math.abs(n-m),n+m>=3&&n!==m?axes[i][+(m>n)]:'']).sort((x,y)=>y[0]-x[0]).find(x=>x[1])?.[1]
+ let diff=order.map((q,j)=>[q.ref,data[j],get(q.ref,data)]).filter(([r,y,x])=>r!=null&&x!==2&&y!==2)
+ let changed=diff.filter(([r,y,x])=>x!==y)
+ let links='<div class="row">'+['Profil','Kararlar'].map((x,j)=>button((tab===j?'● ':'')+x,'result('+ex+','+j+')')).join('')+'</div>'
+ let head='<h2>Test sonucum</h2><div class="lab" style="margin:14px 0">'+(ex?'ÖRNEK SONUÇ':'TEST TAMAMLANDI ✓ · +1 DAMGA')+'</div>'+links
+ let notes=diff.sort((p,q)=>Number(q[1]!==q[2])-Number(p[1]!==p[2])).map(([r,y,x])=>box('<div class="lab">'+(x===y?'AYNI KARAR':'↻ FİKRİN DEĞİŞTİ')+'</div><h3>'+items[r][0]+'</h3><p>'+items[r][2+x]+'</p>'+Object.values(forks).find(t=>t[0]===r)[2]+'<p><b>→ '+Object.values(forks).find(t=>t[0]===r)[3+y]+'</b></p>'+(r===0&&x===0&&y===1?'İsminin görünmemesini kabul ettin. Emeğin başka birine yazıldığında sınırın değişti.':''))).join('')
+ let first='<div class="intro" style="padding:18px;color:#241341">'+face(data[0])+'<div class="lab">BETWEEN / 01</div><h1>'+(title||'Tek bir yön yok')+'</h1></div><p>'+(title?'Bu turda en belirgin tercihlerinden biri. Aşağıda her satır dört seçimi gösteriyor.':'Dengeli ya da eksik yanıtlar için bir yön atamıyoruz.')+'</p>'+vals.map(([n,m],k)=>box('<div class="row"><b>'+axes[k][0]+' · '+n+'</b><b>'+m+' · '+axes[k][1]+'</b></div>'+bars(n,m))).join('')+'<p class="mini">Gri kutular kararsız kaldığın seçimler. Bu 16 yanıt yalnızca bu senaryoları anlatıyor. Kalan 8 soru ve takip soruları puanlanmıyor.</p>'+button('Fikrim nerede değişti? →','result('+ex+',1)','action')
+ screen(head+(tab===0?first:'<h2>'+changed.length+' karar değişti.</h2><p>'+diff.length+' karşılaştırılabilir senaryo</p>'+notes+items.map((q,i)=>box(q[0]+'<br><b>'+ (get(i,data)===2?'Kararsızım':q[2+get(i,data)])+'</b>')).join(''))+button(shared?'SAL ekibiyle paylaşımı durdur':'Yanıtlarımı ve sonucumu SAL ekibiyle paylaş','shareB()','box')+button('Profilime dön','memberPage()','box'))
+}
+let scope,statusFilter,allQ,rowsB
+async function dashboard(){
+ if(!state.admin)return
+ try{
+ const data=await rpc('panel')
+ allQ=[['Between','Bireysel','',1],...catalog.map(q=>q.map(v=>escapeText(v)))]
+ rowsB=allQ.map((_,i)=>data.filter(x=>x.i===i))
+ panelB()
+ }catch{alert('Panel yüklenemedi.')}
+}
+const statuses=['Tümü','Devam ediyor','Onayda','Tamamlandı']
+const tally=(r,s)=>r.filter(x=>x.s===s).length
+const statsB=r=>'<div class="metrics">'+['Katılım','Onayda','Tamam'].map((x,i)=>'<div><b>'+(i?tally(r,i+1):r.length)+'</b>'+x+'</div>').join('')+'</div>'
+const pc=document.createElement('style')
+pc.textContent=`
+#test .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0}
+.metrics div{font-size:13px;color:#bbb;background:#222225;padding:13px;border-radius:14px}
+.metrics b{display:block;font-size:27px;letter-spacing:-1px;color:#fff;margin-bottom:4px}
+.metrics div:nth-child(2) b{color:#ff976a}.metrics div:last-child b{color:#c1ef89}
+#test .panelBtn{width:100%;padding:19px;border-radius:19px;text-align:left;color:#170e30;background:#c2afff;margin:18px 0 6px}
+#test .panelBtn h2{margin:10px 0 5px}
+#test .record{width:100%;display:block;text-align:left;padding:15px 0;border-bottom:1px solid #323236}
+#test .record small{display:block;color:#bbb;margin:7px 0;font-size:13px}
+#test .linebar{height:6px;border-radius:6px;background:#333;overflow:hidden;display:flex}
+.linebar i:first-child{background:#baf78e}.linebar i+ i{background:#ff8657}
+#test .tabs .pill{white-space:nowrap;padding:10px 12px}
+#test .tabs .sel{color:black;background:#c4afff}
+`
+document.head.append(pc)
+function panelB(){
+ if(!state.admin)return memberPage()
+ screen(button('← Profilim','memberPage()')+'<h2>Kontrol paneli</h2><div class="lab">SAL / QUESTLER</div>'+statsB(rowsB.flat())+'<div class="row"><h3>Tüm questler</h3><small>' +allQ.length+'</small></div>'+allQ.map((q,i)=>{
+ let r=rowsB[i],n=tally(r,3),w=tally(r,2)
+ return button('<div class="row"><b>'+q[0]+'</b>↗</div><small>'+r.length+' katılım · '+w+' onayda · '+n+' tamamlandı</small><div class="linebar"><i style="width:'+n/(r.length||1)*100+'%"></i><i style="width:'+w/(r.length||1)*100+'%"></i></div>','questData('+i+',0)','record')
+ }).join(''))
+}
+function questData(i,s=0){
+ if(!state.admin)return memberPage()
+ scope=i;statusFilter=s
+ const r=rowsB[i]
+ screen(button('← Kontrol paneli','dashboard()')+'<h2>'+allQ[i][0]+'</h2><div class="lab">'+allQ[i][1].toLocaleUpperCase('tr')+'</div>'+statsB(r)+box('Tamamlanma %'+Math.round(100*tally(r,3)/(r.length||1)))+(i===0?button('24 sorunun cevap dağılımı ↗','distribution()','action'):'')+'<div class="tabs">'+statuses.map((v,k)=>button(v,'questData('+i+','+k+')','pill '+(k===s?'sel':''))).join('')+'</div>'+(r.filter(x=>!s||x.s===s).map(x=>button('<div class="row">'+'Üye #'+x.u+'<small>'+statuses[x.s]+' ↗</small></div>','inspectB('+x.u+')','record')).join('')||'<p>Bu durumda katılım yok.</p>'))
+}
+
+function distribution(){
+ const data=rowsB[0].filter(x=>x.answers)
+ screen(button('← Between','questData(0)')+'<h2>Karar dağılımları</h2><p>'+data.length+' paylaşılmış sonuç</p>'+items.map(([title,,x,y],i)=>{
+ let n=v=>data.filter(r=>get(i,r.answers)===v).length
+ return box('<h3>'+title+'</h3><p>'+n(0)+' · '+x+'</p><p>'+n(1)+' · '+y+'</p>'+n(2)+' kararsız')
+ }).join(''))
+}
+function inspectB(u){
+ let x=rowsB[scope].find(v=>v.u===u)
+ screen(button('← Katılımlar','questData(scope,statusFilter)')+'<h2>Üye #'+u+'</h2>'+box(allQ[scope][0]+' · '+statuses[x.s]+'<p>'+(scope?escapeText(x.note||'Henüz teslim yok'):x.answers?counts(x.answers).map(([n,m],j)=>axes[j][0]+' '+n+' / '+m+' '+axes[j][1]+bars(n,m)).join(''):'Sonuç paylaşılmadı.')+'</p>')+rowsB.map((r,j)=>r.some(t=>t.u===u)?button(allQ[j][0],'showMember('+j+','+u+')','record'):'').join(''))
+}
+function showMember(j,u){scope=j;statusFilter=0;inspectB(u)}
+Object.assign(window,{enter,memberPage,ask,pick,prev,result,shareB,finishB,loadBetween,betweenLinks,pulse,dashboard,questData,inspectB,distribution,showMember})
+})()
+
 start()
 </script></html>
