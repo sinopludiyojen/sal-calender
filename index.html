@@ -151,6 +151,18 @@ section{margin-top:20px}
 .videoSal{background:#bbafff;color:#160d28}
 .videoSal:before{content:"";position:absolute;inset:36% -18% 9%;transform:rotate(-12deg);background:var(--video-src) center 49%/cover no-repeat;border-block:7px dashed #18131f;box-shadow:0 0 0 4px #18131f}
 .videoSal i{position:absolute;top:52%;left:42%;width:20%;aspect-ratio:1;background:#fff;filter:drop-shadow(0 2px 2px black);clip-path:polygon(0 0,100% 50%,0 100%)}
+#lesson .copy div{white-space:pre-wrap}
+.sciPlot{background:#f7eedb;color:#291918;border-radius:18px;padding:20px}
+.sciPlot div{margin:14px 0 4px;display:flex;justify-content:space-between}
+.sciPlot i{display:block;height:20px;background:#d95632}
+.sciPlot i:last-of-type{background:#4031aa}
+#lesson .sciPlot small{color:#594741;display:flex;justify-content:space-between}
+
+.scienceSal,.sciHero{background:#d5f5eb;color:#091e50}
+.sciHero{position:relative;overflow:hidden;aspect-ratio:1.85;border-radius:18px;margin-bottom:15px}
+.sciHero span{display:none}
+.sciHero:before,.scienceSal:before{content:'';position:absolute;inset:0;background:var(--terrain) center bottom/100% auto no-repeat}
+.scienceSal:before{inset:0 -6% -2%}
 </style>
 <main></main><dialog></dialog>
 <script src="/supabase.js"></script><script src="/qrcode.min.js"></script><script>const SB_URL="https://ybtqtybsmxijfpsvjfbl.supabase.co",SB_KEY="sb_publishable_4Pdm-Cx6tYcFR07dlxVSQQ_ZgVYmq-e";
@@ -325,13 +337,13 @@ function widgets(i){
 
 function render(){
  let q=catalog.map((_,i)=>i).filter(i=>filter==='Tümü'||catalog[i][1]===filter||filter==='Katıldıklarım'&&state.active[i])
- let cards=cutCard()+videoCard()+pulse()+q.map(i=>`<button class="card" onclick="detail(${i})">${poster(i)}<div class="row meta"><span>${catalog[i][2]===undefined?'':escapeText(catalog[i][2])}</span><span>${catalog[i][3]?'+'+catalog[i][3]+' damga':icon('arrow')}</span></div></button>`).join('')
+ let cards=scienceCard()+cutCard()+videoCard()+pulse()+q.map(i=>`<button class="card" onclick="detail(${i})">${poster(i)}<div class="row meta"><span>${catalog[i][2]===undefined?'':escapeText(catalog[i][2])}</span><span>${catalog[i][3]?'+'+catalog[i][3]+' damga':icon('arrow')}</span></div></button>`).join('')
  let head=`<header><button class="logo" onclick="go(0)"><img alt="SAL" src="/sal.png"></button><div class="row"><button class="pill" onclick="go(4)">${icon('star')} ${level()}</button><button class="avatar" onclick="go(4)">${account?escapeText(account.email[0].toUpperCase()):icon('user')}</button></div></header>`
  let current=Object.keys(state.active).find(k=>!state.pending[k])??Object.keys(state.pending)[0]??'0'
  main.innerHTML=head+(page===4?profile():`
  <div class="top">${ticket()}${widgets(current)}${clubWidget()}${spatialWidget()}</div>
  <section>
- <div class="tabs">${['Tümü','Katıldıklarım','Medya','Rotalar ↗',...new Set(catalog.map(q=>q[1]))].map(f=>`<button class="tab ${filter===f?'selected':''}" onclick="if(this.textContent.startsWith('Rotalar'))routeMap();else{filter=this.textContent;render()}">${f}</button>`).join('')}</div>
+ <div class="tabs">${['Tümü','Katıldıklarım','Araştırma','Medya','Rotalar ↗',...new Set(catalog.map(q=>q[1]))].map(f=>`<button class="tab ${filter===f?'selected':''}" onclick="if(this.textContent.startsWith('Rotalar'))routeMap();else{filter=this.textContent;render()}">${f}</button>`).join('')}</div>
  <div class="grid">${cards||'<p>Henüz bir quest’e katılmadın.</p>'}</div></section>`)
 
  draw()
@@ -820,6 +832,71 @@ function openVideo(){
  <div class="finish" hidden><h2>8/8 · Reklam hazır.</h2><p>Final videonu ve kullandığın ayarları birlikte sakla.</p><button class="restartPhoto" onclick="restartVideo()">↻ Baştan başla</button><button class="beginHome pill" onclick="go(0)">SAL’a dön</button></div></div>`
  document.querySelector('#gMemo').value=vState.memo||''
  vPaint();scrollTo(0,0)
+}
+
+const terrain=Array.from({length:37},(_,i)=>{
+const y=99+3*i,x=49+2*i,z=187-1.5*i
+return '<path d="M-10 '+y+' Q'+(x-30)+' '+y+' '+x+' '+(y-20-28*Math.sin(i*.14))+' S'+(z-36)+' '+(y+22)+' '+z+' '+(y-67-17*Math.cos(i*.13))+' Q'+(z+20)+' '+(y-120)+' 290 '+(y-18)+' V260 H-10Z" fill="#173dfa" stroke="#cdfbf3" stroke-width="1.22"/>'
+}).join('')
+document.documentElement.style.setProperty('--terrain','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 266 181"><circle cx="192" cy="47" r="42" fill="#ff582d"/>'+terrain+'</svg>')+'")')
+const sciSource='https://claude.com/resources/guides/claude-science-product-guide'
+const sciCSV='oturum,bolge,yer,dolu\n1,Pencere,10,10\n1,İç,40,28\n2,Pencere,40,20\n2,İç,10,6'
+const sciChart=(weighted)=>`<figure><div class="sciPlot"><b>${weighted?'Toplam doluluk':'Oturum yüzdelerinin ortalaması'}</b>${['Pencere','İç'].map((n,i)=>{const k=(weighted?[60,68]:[75,65])[i];return '<div>'+n+' <b>%'+k+'</b></div><i style="width:'+k+'%"></i>'}).join('')}<small><span>%0</span><span>%100</span></small></div><figcaption>SAL · Temsili veri · ${weighted?'Her koltuk gözlemi eşit ağırlıkta':'İki oturum eşit ağırlıkta'}</figcaption></figure>`
+const sciData='data:text/csv;charset=utf-8,'+encodeURIComponent(sciCSV)
+const sLessons=[
+['İşe uygun Claude’u seç',`<p>Bir arkadaşın sana “Pencere kenarı daha çok tercih ediliyor” başlıklı bir grafik gönderdi. Toplantıya kadar üç işin var. İddiayı anlamak, hesabı yeniden yapmak ve ekibin inceleyebileceği bir dosya bırakmak.</p><p><b>Claude Chat</b> ile soruyu netleştirebilirsin. Raporları farklı dosyalardan toparlamak için <b>Cowork</b>, bir yazılım deposunda test yazmak için <b>Claude Code</b> kullanabilirsin.</p><p><b>Claude Science</b> hesap, grafik ve bunların nasıl üretildiğini birlikte incelemek istediğinde devreye giriyor. Bu eğitimde grafiğin arkasındaki dört satırı kullanacağız.</p><small>Rehber · s. 3–5</small>`,'Hangi işi nerede yapacağımı seçtim'],
+['Çalışma alanını belirle',`<p>Claude Science beta erişimin varsa kurumunun izin verdiği çalışma alanını aç. Tarayıcıda gördüğün arayüz ile hesaplamayı yapan makine farklı olabilir. Rehberde uygulama, verinin bulunduğu Mac veya Linux makinesinde çalışıyor.</p><p>Bu örnek için kendi bilgisayarında boş bir klasör yeterli. Erişimin yoksa <a href="https://claude.ai/" target="_blank" rel="noopener">Claude Chat’i aç ↗</a> ve aşağıdaki örneği metin olarak uygula. Science’a özgü geçmiş ve inceleme kayıtlarını kendin tutacaksın.</p><p>Bu alıştırma için kurum hesabını veya araştırma arşivini bağlamana gerek yok.</p>`,'Çalışma alanım hazır'],
+['Grafiğe bir soru sor',`<p>İki ayrı oturumda bir çalışma salonunun doluluğu sayılmış. Grafikte pencere tarafı 10 puan önde. Peki her oturumda aynı sayıda koltuk mu vardı?</p>${sciChart(false)}<p>Önce hangi soruyu yanıtlayacağını yaz. “Tipik bir oturumda doluluk neydi?” ile “Sayılan tüm koltukların ne kadarı doluydu?” farklı hesaplar gerektiriyor.</p>${gPrompt('Araştırma sorusu','Her bölge için iki oturumda sayılan toplam dolu koltuk sayısını toplam kullanılabilir koltuk sayısına bölmek istiyorum. Hesaba geçmeden önce bu ölçünün neyi gösterebileceğini ve hangi iddiayı desteklemeyeceğini açıkla.')}`,'Ölçümü tanımladım'],
+['Dört satırı denetle',`<p><a download="sal-doluluk.csv" href="${sciData}">Örnek veriyi indir · CSV ↓</a> ve çalışma alanında aç. Alternatif olarak aşağıdaki metni kopyala. Veriler bu eğitim için oluşturuldu.</p>${gPrompt('sal-doluluk.csv',sciCSV)}<p>Her satır bir oturumdaki tek bölgeyi temsil ediyor. “yer” o anda kullanılabilir koltuk sayısı, “dolu” ise dolu olanlar.</p>${gPrompt('Veri kontrolü','Satırları değiştirmeden incele. Aynı oturum ve bölge iki kez geçiyor mu? Eksik alan, sıfır kapasite veya kapasiteyi aşan doluluk var mı? Her bölge için toplam kapasiteyi göster. Sorun varsa hesaplamadan önce dur.')}<p>Kontrol noktası · Her bölge için 50 koltuk gözlemi görmelisin. Bunlar 50 farklı kişi anlamına gelmiyor.</p>`,'Veriyi kontrol ettim'],
+['İki hesabı yan yana getir',`<p>Claude’dan iki yöntemi aynı tablonun sütunlarına koymasını iste. Böylece uyuşmazlığın nerede başladığını bulabilirsin.</p>${gPrompt('Hesap ve kod','Bölgeye göre grupla. A sütununda satır bazındaki dolu / yer oranlarının basit ortalamasını, B sütununda toplam dolu / toplam yer oranını göster. Ara işlemleri, çalıştırılabilir Python kodunu ve çıktıyı ayrı ver. Kodu çalıştırmadıysan belirt.')}<details><summary>Kendi hesabınla karşılaştır ↓</summary><p>Pencere tarafında ilk oturum %100, ikinci oturum %50 dolu. Ortalaması %75. Oysa toplamda 30/50 koltuk dolu, yani %60.</p><p>İç tarafta %70 ve %60’ın ortalaması %65. Toplamda 34/50, yani %68. Büyük oturumun etkisi artınca sıralama tersine dönüyor.</p></details>`,'Farkın kaynağını buldum'],
+['Grafiği kaynağından düzelt',`<p>Science’ta şeklin üzerine bir düzenleme notu bırakabilirsin. Chat kullanıyorsan aynı konuşmada önceki kodu işaret et. İlk çıktıyı sakla ve yeni sürümde yalnızca ölçüyü değiştir.</p>${gPrompt('Şekil 2','Önceki hesapta B sütununu kullanarak yatay çubuk grafik çiz. Sıralama Pencere, İç olsun. Eksen %0–100 arası kalsın. Her çubukta yüzde ve kesir görünsün. Başlıkta ölçüyü, dipnotta veri dosyasını belirt.')}${sciChart(true)}<p>Beklenen fark iç bölüm lehine 8 yüzde puanı. Ekseni %55’ten başlatırsan küçük fark olduğundan büyük görünür.</p>`,'İkinci grafiği doğruladım'],
+['İddianın sınırını bul',`<p>“İç taraf daha popüler” yazmak cazip. Ama veride kimin nereye oturmak istediği, boş yer bulup bulamadığı veya aynı kişinin iki kez sayılıp sayılmadığı yok.</p><p>Science’ın arka plandaki inceleme aracının işaretlediği ifadeleri aç. Her bulguyu tablodaki satırlara geri götür. Chat’te aynı kontrolü şu istekle yapabilirsin.</p>${gPrompt('Kanıt kontrolü','“Öğrenciler iç bölümü tercih ediyor.” cümlesini eldeki tabloyla denetle. Gözlem ile yorumu ayır. Doğrulanabilecek her sayı için pay ve paydayı belirt. Desteklenmeyen kısmı çıkarıp tek cümle yaz.')}<p><b>Örnek sonuç</b> · İki oturumda sayılan koltukların iç bölümde %68’i, pencere tarafında %60’ı doluydu.</p>`,'Sonucu verinin desteklediği biçimde yazdım'],
+['Sonucun izini kaydet',`<p>Rehberde bir çıktının geçmişi dört parçadan oluşuyor. Grafiği açıp bunları bul veya kendi dosyana ekle.</p><p><b>01 · Yöntem</b><br>Ne hesapladın? Hangi dosyayı kullandın?</p><p><b>02 · Kod</b><br>Son grafiği oluşturan sürüm hangisi?</p><p><b>03 · Karar kaydı</b><br>İlk soruyu ve ölçüyü değiştirme gerekçeni sakla.</p><p><b>04 · Ortam</b><br>Kullanılan yazılım ve paket sürümlerini kaydet. Bilmediğin sürümleri tahmin etme.</p>${gPrompt('Teslim notu','Son grafik için dört başlıklı bir teslim notu oluştur. Yöntem, kod, karar kaydı ve ortam. Yalnızca bu çalışmada görülen bilgileri kullan. Eksik kayıtları “doğrulanmadı” diye işaretle.')}`,'Grafiğin geçmişini kaydettim'],
+['Bağımsız olarak tekrar et',`<p>Yeni bir oturum aç. İlk konuşmayı ve sonuçları göstermeden yalnızca CSV’yi ve yöntem tanımını ver. İstersen aynı kontrolü bir hesap makinesiyle yap.</p><p>Önce toplamları, sonra oranları kıyasla. %75 ve %65’e döndüysen oturumlar yeniden eşit ağırlık almış. Yöntem notunda hangi ifadenin buna izin verdiğini bul.</p><p>Sonucun tekrarlanabilmesi, örneğin kampüsün tamamını temsil ettiğini göstermez. Raporunda iki oturum sınırını koru.</p>`,'Hesabı bağımsız olarak tekrarladım'],
+['Küçük bir ekip denemesi tasarla',`<p>Anthropic’in kurumlara yönelik yol haritasını bu örneğe uygula. Bir ekibin her hafta aynı doluluk raporunu hazırladığını düşün.</p><p><b>Hazırlık</b> · Örnek dosyaya kim erişebilir? Sonucu kim kontrol edecek?</p><p><b>Deneme</b> · Aynı görev için elle ve Claude ile harcanan süreyi, bulunan hataları ve eksik kayıtları karşılaştır.</p><p><b>Karar</b> · İkinci kişi girdiden grafiğe ulaşamıyorsa önce teslim notunu düzelt. Başka ekiplere açmak için hangi koşulu aradığını yaz.</p><textarea id="gMemo" aria-label="Araştırma notum" placeholder="Sonucum, sınırlamalar, tekrar kontrolü ve ekip önerim…" oninput="sState.memo=this.value;sSave()"></textarea><small>Bu alana yalnızca örnek çalışmanı yaz. Not ve ilerleme bu tarayıcıda kalır.</small>`,'Araştırma notumu tamamladım']]
+
+let sState={done:[],joined:false,place:0}
+try{Object.assign(sState,JSON.parse(localStorage.salGuideScience||'{}'))}catch{}
+const sSave=()=>{try{localStorage.salGuideScience=JSON.stringify(sState)}catch{}}
+const scienceCard=()=>['Tümü','Araştırma','Bireysel'].includes(filter)||filter==='Katıldıklarım'&&sState.joined?`<button class="card" onclick="openScience()"><div class="poster scienceSal"><div class="title">Claude<br>Science</div><i aria-hidden="true"></i><span class="badge">${sState.done.length===sLessons.length?'✓ Tamamlandı':sState.joined?sState.done.length+' / '+sLessons.length+' adım':'Araştırma'}</span></div><div class="row meta"><span>35–50 dk</span>${icon('arrow')}</div></button>`:''
+function sJump(i){sState.joined=true;sState.place=i;sSave();document.getElementById('chapter'+i).scrollIntoView({block:'start'});sPaint()}
+function sPaint(){
+ const d=sState.done
+ document.querySelector('#lesson .gbar b').textContent=d.length+' / '+sLessons.length+' adım'
+ document.querySelectorAll('#lesson .check').forEach((b,i)=>{
+ const yes=d.includes(i)
+ b.classList.toggle('yes',yes);b.setAttribute('aria-pressed',yes)
+ b.innerHTML='<span>'+sLessons[i][2]+'</span><span>'+(yes?'✓':'○')+'</span>'
+ document.querySelectorAll('#lesson .rail i')[i].classList.toggle('filled',yes)
+ })
+ document.querySelector('#lesson .begin').textContent=d.length===sLessons.length?'✓ Tamamlandı · Tekrar oku':sState.joined?'Kaldığın yerden devam et →':'Quest’e katıl →'
+ document.querySelector('#lesson .finish').hidden=d.length!==sLessons.length
+}
+function sMark(i){
+ const a=sState.done
+ sState.joined=true
+ if(a.includes(i)){a.splice(a.indexOf(i),1);sState.place=i}
+ else{a.push(i);sState.place=sLessons.findIndex((v,j)=>!a.includes(j));if(sState.place<0)sState.place=0}
+ sSave();sPaint()
+ if(a.length===sLessons.length)document.querySelector('#lesson .finish').scrollIntoView({block:'center'})
+}
+function restartScience(){
+ if(!confirm(sLessons.length+' adım sıfırlanacak. Araştırma notun korunacak. Baştan başlamak istiyor musun?'))return
+ sState.done=[];sJump(0)
+}
+function openScience(){
+ main.innerHTML=`<div id="lesson"><div class="gbar"><button onclick="go(0)">← SAL</button><b></b><button onclick="document.querySelector('#gIndex').open=true;document.querySelector('#gIndex').scrollIntoView({block:'center'})">İçerik ↓</button><div class="rail">${'<i></i>'.repeat(sLessons.length)}</div></div>
+ <div class="k">ARAŞTIRMA / 01 &nbsp; · &nbsp; 35–50 DK</div><h1>Claude Science ile<br>veriyi okumak</h1>
+<p>Aynı dört satırdan iki grafik çıkıyor. Birinde pencere kenarı önde, diğerinde iç bölüm. Hangisini raporuna koyarsın?</p>
+<div class="sciHero"><span>01 / 02　 SAL DATA LAB</span></div>
+<button class="begin" onclick="sJump(sState.place)"></button>
+<small>Claude Science beta veya Claude Chat ile çalışabilirsin. Örnek veri bu eğitime dahil.</small>
+ <details id="gIndex"><summary>${sLessons.length} adımda ne öğreneceksin?</summary>${sLessons.map(([t],i)=>'<button class="jump" onclick="sJump('+i+')">'+String(i+1).padStart(2,'0')+' &nbsp; '+t+'</button>').join('')}</details>
+ <small>Kaynak · <a href="${sciSource}" target="_blank" rel="noopener">Anthropic, Claude Science product guide ↗</a><br>Uygulama örneği ve grafikler · SAL</small>
+ ${sLessons.map(([t,h],i)=>`<article id="chapter${i}"><div class="k">ADIM ${String(i+1).padStart(2,'0')} / ${sLessons.length}</div><h2>${t}</h2>${h}<button class="check" onclick="sMark(${i})"></button></article>`).join('')}
+ <div class="finish" hidden><h2>${sLessons.length}/${sLessons.length} · Rapor hazır.</h2><p>Grafiği, veriyi ve yöntem notunu aynı klasörde sakla.</p><button class="restartPhoto" onclick="restartScience()">↻ Baştan başla</button><button class="beginHome pill" onclick="go(0)">SAL’a dön</button></div></div>`
+ document.querySelector('#gMemo').value=sState.memo||''
+ sPaint();scrollTo(0,0)
 }
 
 start().then(()=>{if(location.hash==="#topluluklar")openClubs();if(location.hash==="#spatial-games")openGames()})
