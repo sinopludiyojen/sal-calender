@@ -181,6 +181,7 @@ section{margin-top:20px}
 <main></main><dialog></dialog>
 <style>.pass .front{background:#14131a;padding:0}
 sal-cover{display:block;position:absolute;inset:0;pointer-events:none}
+.card-corners{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;padding:4.6cqw 5cqw 9cqw;color:#fff7e7;text-shadow:0 1px 3px #000,0 0 5px #081221a0;background:linear-gradient(#060d1e88,transparent);pointer-events:none}
 .flip-label{position:absolute;left:4%;bottom:6%;font:bold 2.7cqw monospace;color:#fff4dd;text-shadow:0 1px 3px #000;background:#100d1bb5;padding:1.6cqw 2.6cqw;border-radius:8cqw}
 .front .mekan-seal{position:absolute;right:1%;bottom:5%;width:32%;height:auto;transform:rotate(-5deg);filter:drop-shadow(0 1px 2px #0007);pointer-events:none}
 </style>
@@ -322,6 +323,7 @@ function ticket(){
  return `<div class="pass ${flipped?'flipped':''}"><div class="faces">
  <div class="side front" ${flipped?'inert':''}>
  <sal-cover aria-hidden="true"></sal-cover>
+ <div class="card-corners"><span>İTÜ / AYAZAĞA</span><span>SAL NETWORK</span></div>
  <svg class="mekan-seal" viewBox="0 0 1000 228" aria-label="mekanSAL" role="img">
  <defs><filter id="seal-edge" x="-10%" y="-25%" width="120%" height="150%" color-interpolation-filters="sRGB">
  <feMorphology in="SourceAlpha" operator="dilate" radius="19" result="edge"/>
