@@ -179,6 +179,12 @@ section{margin-top:20px}
 .cwSal:before{inset:0 -15% -3%}
 #lesson .cwDownload{display:block;text-align:center;font-weight:bold;padding:15px;background:#ffcae3;border-radius:28px;color:#35102f;text-decoration:none}</style>
 <main></main><dialog></dialog>
+<style>.pass .front{background:#14131a;padding:0}
+sal-cover{display:block;position:absolute;inset:0;pointer-events:none}
+.flip-label{position:absolute;left:4%;bottom:6%;font:bold 2.7cqw monospace;color:#fff4dd;text-shadow:0 1px 3px #000;background:#100d1bb5;padding:1.6cqw 2.6cqw;border-radius:8cqw}
+.front .mekan-seal{position:absolute;right:1%;bottom:5%;width:32%;height:auto;transform:rotate(-5deg);filter:drop-shadow(0 1px 2px #0007);pointer-events:none}
+</style>
+<script defer src="/sal-cover.js"></script>
 <script src="/supabase.js"></script><script src="/qrcode.min.js"></script><script>const SB_URL="https://ybtqtybsmxijfpsvjfbl.supabase.co",SB_KEY="sb_publishable_4Pdm-Cx6tYcFR07dlxVSQQ_ZgVYmq-e";
 
 const paths={
@@ -315,12 +321,15 @@ function ticket(){
  '<span class="mark">'+(j+1)+'</span>').join('')
  return `<div class="pass ${flipped?'flipped':''}"><div class="faces">
  <div class="side front" ${flipped?'inert':''}>
- ${[-24,-17,-10,-3,4].map(deg=>'<span class="orbit" style="transform:rotate('+deg+'deg)"></span>').join('')}
- <div class="row"><span>İTÜ / AYAZAĞA</span><span>${state.number?'NO. '+state.number:'SAL NETWORK'}</span></div>
- <img alt="MekanSAL" src="/mekan.png">
- <div class="row"><span>↻ &nbsp;DAMGALARI GÖR</span></div>
- <span class="sun"><svg viewBox="0 0 40 40"><ellipse cx="15" cy="14" rx="2.6" ry="6"/><ellipse cx="25" cy="14" rx="2.6" ry="6"/><path d="M6 21Q20 43 34 21" stroke="currentColor" fill="none" stroke-width="3"/></svg></span>
- <button class="turn" onclick="turnCard()" aria-label="MekanSAL kartını çevir, damgaları gör"></button></div>
+ <sal-cover aria-hidden="true"></sal-cover>
+ <svg class="mekan-seal" viewBox="0 0 1000 228" aria-label="mekanSAL" role="img">
+ <defs><filter id="seal-edge" x="-10%" y="-25%" width="120%" height="150%" color-interpolation-filters="sRGB">
+ <feMorphology in="SourceAlpha" operator="dilate" radius="19" result="edge"/>
+ <feFlood flood-color="#fff5e2"/><feComposite in2="edge" operator="in" result="rim"/>
+ <feFlood flood-color="#121113"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="rim" operator="over"/>
+ </filter></defs><image href="mekan.png" width="1000" height="228" filter="url(#seal-edge)"/></svg>
+ <span class="flip-label">↻　DAMGALARI GÖR</span>
+  <button class="turn" onclick="turnCard()" aria-label="MekanSAL kartını çevir, damgaları gör"></button></div>
  <div class="side back" ${flipped?'':'inert'}>
  <div class="row"><strong>10. kahve bizden.</strong><span>${n} / 9 DAMGA</span></div>
  <div class="marks">${stamps}<span class="mark gift">${icon('cup')}</span></div>
