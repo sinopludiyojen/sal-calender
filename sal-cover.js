@@ -18,7 +18,7 @@ hour ??= now.getHours()+now.getMinutes()/60+now.getSeconds()/3600
 const daylight=smooth((hour-7)/2.5)*(1-smooth((hour-16)/2.5))
 const sy=144-80*daylight+30*(1-smooth((hour-5.5)/1.5)+smooth((hour-18.5)/1.5))
 const u=T*t,night=1-smooth((hour-5.5)/1.5)+smooth((hour-18.5)/1.5),on=a=>smooth((night-a)/.25)
-const A=on(.21),B=on(.42),C=on(.59),D=on(.1)
+const A=1,B=1,C=on(.59),D=1
 const pal=new Float32Array(384)
 for(let j=0;j<384;j++){
  let c=j%3,v=raw[j]
@@ -44,8 +44,8 @@ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){
  let amber=sun[i]*(1-night)*.46*(1-daylight)+glow
  let fleck=daylight*(.5+.5*sin(x*.11+y*.31+sin(4*u+x*.12)+cos(x*.26-y*.16)))**4*(y>195?1:tree[i])
  r+=fleck*25;g+=fleck*31;b+=fleck*11
- let shade=daylight*max(0,raw[k]-55)*min(1,lamp[i]+door[i]+room[i]);r-=shade*.8;g-=shade*.93;b-=shade*.51;let leaf=tree[i]*(3*sin(x*.23+y*.31+6*u)+2*cos(x*.08-y*.11+3*u))
- r+=amber*104+hot*1.56+leaf;g+=amber*53+hot*.85+leaf*1.6;b+=amber*8+hot*.12+leaf
+ let shade=daylight*max(0,raw[k]-55)*min(1,lamp[i]+door[i]+room[i]);r-=shade*.46;g-=shade*.73;b-=shade*.72;let leaf=tree[i]*(3*sin(x*.23+y*.31+6*u)+2*cos(x*.08-y*.11+3*u))
+ r+=amber*104+hot*1.56+leaf;g+=amber*64+hot*.85+leaf*1.6;b+=amber*8+hot*.12+leaf
  }
  let d=((x^y)&1)?2:-2
  buf[i*4]=round((r+d)/7)*7;buf[i*4+1]=round((g+d)/7)*7;buf[i*4+2]=round((b+d)/7)*7;buf[i*4+3]=255
@@ -59,8 +59,36 @@ for(let n=0;n<5;n++){
  if(night<.8&&x>=0&&x<115&&sky[x+y*W]){let b=round(2*sin(59*u+n));line(x-3,y-b,x,y+1,[53,35,48]);line(x,y+1,x+3,y-b,[53,35,48])}
 }
 const copy=buf.slice()
-heads.forEach(([x,y,w,h],n)=>{
- let phase=u*(3+n%3)+n*4
+const sec=t*32
+function beat(start,length){
+ const q=((sec-start+32)%32)/length
+ return smooth(q*4)*smooth((1-q)*3)
+}
+// Motion falls off at the feet, glass frames and counter.
+function pose(x,y,left,right,hip,lean,turn,nod,arm,side){
+ for(let Y=y-10;Y<hip;Y++)for(let X=left;X<right;X++){
+  const gate=smooth((X-left)/5)*smooth((right-X)/5)*smooth((Y-y+10)/5)
+  const torso=smooth((hip-Y)/(hip-y-6)),head=smooth((y+10-Y)/7)
+  const hand=smooth(1-abs(X-x-side*8)/7)*smooth(1-abs(Y-y-13)/10)
+  const dx=gate*(lean*torso+turn*head+side*arm*hand)
+  const dy=gate*(nod*head+turn*(X-x)*head*.105-arm*hand*1.65+.36*torso*sin(8*u+x))
+  const fx=X-dx,fy=Y-dy,l=fx|0,b=fy|0,j=(l+b*W)*4,i=(X+Y*W)*4
+  const a=smooth(fx-l),c=smooth(fy-b)
+  for(let k=0;k<3;k++){
+   let p=j+k,q=p+W*4
+   buf[i+k]=(1-c)*(copy[p]*(1-a)+copy[p+4]*a)+c*(copy[q]*(1-a)+copy[q+4]*a)
+  }
+ }
+}
+const talk=beat(1,4)+beat(12,5)+beat(23,4)
+pose(406,118,391,427,173,-2.6*talk+1.4*sin(3*u),-1.3*beat(6,3)+sin(5*u),talk*(1.3-1.2*cos(24*u)),2*beat(2,2)+1.7*beat(13,3)+2*beat(24,2),-1)
+pose(374,119,364,390,171,1.8*sin(3*u+1)+beat(5,4),1.3*cos(5*u),1.9*(beat(4,1.2)+beat(16,1.6)+beat(26,2)),1.6*(beat(6,3)+beat(18,4)),1)
+pose(340,134,326,349,169,1.9*cos(4*u),sin(7*u),1.4*beat(8,2)+1.5*beat(19,3),1.9*(beat(3,4)+beat(17,3)+beat(28,2)),1)
+pose(352,132,349,356,155,-1.6*sin(5*u),0,1.5*cos(7*u),0,-1)
+pose(227,155,215,234,167,1.4*sin(4*u),.8*cos(6*u),1.4*sin(5*u),1.5*beat(10,3),1)
+pose(251,154,245,259,168,-1.3*cos(4*u),.7*sin(6*u),1.3*cos(7*u),0,-1)
+heads.slice(4,6).forEach(([x,y,w,h],n)=>{
+ let phase=u*(4+n)+(n+4)*4
  for(let a=-w;a<=w;a++)for(let b=-h;b<=h;b++){
  let m=clip(1-(a/w)**2-(b/h)**2),i=(x+a+(y+b)*W)*4
  let j=i-4*(round(2.2*m*sin(phase))+W*round(1.4*m*cos(phase*2)))
@@ -97,6 +125,7 @@ function mountSal(canvas){
  render(0);observer.observe(canvas);document.addEventListener("visibilitychange",sync);reduced.addEventListener("change",sync)
  return ()=>{cancelAnimationFrame(id);clearInterval(timer);observer.disconnect();document.removeEventListener("visibilitychange",sync);reduced.removeEventListener("change",sync)}
 }
+
 
 customElements.define('sal-cover',class extends HTMLElement{
  constructor(){
